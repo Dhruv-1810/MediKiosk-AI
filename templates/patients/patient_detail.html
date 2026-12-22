@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Details | MediKiosk AI</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #34495e;
+        }
+
+        .main-navbar {
+            background: #173b57;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 700;
+        }
+
+        .navbar-brand:hover {
+            color: #e2e8f0;
+        }
+
+        .patient-header,
+        .content-card {
+            background: white;
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+        }
+
+        .patient-name {
+            color: #173b57;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #173b57;
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #8492a6;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #34495e;
+            word-break: break-word;
+        }
+
+        .empty-state {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            color: #8492a6;
+        }
+
+        .table th {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .section-icon {
+            color: #2563eb;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg main-navbar py-3">
+    <div class="container-fluid px-lg-5">
+
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <i class="bi bi-heart-pulse-fill me-2"></i>
+            MediKiosk AI
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-3">
+
+            <span class="text-white small d-none d-md-inline">
+                {{ request.user.username }}
+                ({{ request.user.get_role_display }})
+            </span>
+
+            <a href="{% url 'dashboard' %}"
+               class="btn btn-light btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+</nav>
+
+
+<div class="container py-4 py-lg-5">
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- Patient Header -->
+    <div class="patient-header p-4 mb-4">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+            <div>
+                <h3 class="patient-name mb-2">
+                    <i class="bi bi-person-circle me-2"></i>
+                    {{ patient.full_name }}
+                </h3>
+
+                <span class="badge bg-primary-subtle text-primary">
+                    {{ patient.patient_id }}
+                </span>
+
+                <span class="badge bg-success-subtle text-success ms-1">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Registered Patient
+                </span>
+            </div>
+
+
+            <!-- Patient Action Buttons -->
+            {% if request.user.role == 'DOCTOR' or request.user.role == 'NURSE' or request.user.role == 'ADMIN' %}
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <!-- Medical History Button -->
+                    <a href="{% url 'add_medical_history' patient.patient_id %}"
+                       class="btn btn-primary">
+
+                        <i class="bi bi-clipboard2-plus me-2"></i>
+
+                        {% if medical_history %}
+                            Update Medical History
+                        {% else %}
+                            Add Medical History
+                        {% endif %}
+
+                    </a>
+
+
+                    <!-- Record Visit Button -->
+                    <a href="{% url 'add_visit' patient.patient_id %}"
+                       class="btn btn-success">
+
+                        <i class="bi bi-calendar2-plus me-2"></i>
+                        Record New Visit
+
+                    </a>
+
+                    <!-- Upload PDF Button -->
+                    <a href="{% url 'upload_document' patient.patient_id %}"
+                        class="btn btn-outline-danger">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>
+                        Upload PDF Report
+                    </a>
+
+                    <!-- Patient ID Card -->
+                    <a href="{% url 'patient_id_card' patient.patient_id %}"
+                        class="btn btn-outline-primary">
+                        <i class="bi bi-person-vcard me-2"></i>
+                        View ID Card
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Personal Information -->
+    <div class="content-card p-4 mb-4">
+
+        <h5 class="section-title mb-4">
+            <i class="bi bi-person-vcard section-icon"></i>
+            Personal Information
+        </h5>
+
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="info-label">Full Name</div>
+                <div class="info-value">{{ patient.full_name }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Date of Birth</div>
+                <div class="info-value">{{ patient.date_of_birth|date:"d M Y" }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Gender</div>
+                <div class="info-value">{{ patient.get_gender_display }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Phone Number</div>
+                <div class="info-value">{{ patient.phone_number }}</div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Email Address</div>
+                <div class="info-value">
+                    {{ patient.email|default:"Not provided" }}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-label">Emergency Contact</div>
+                <div class="info-value">
+                    {{ patient.emergency_contact|default:"Not provided" }}
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="info-label">Address</div>
+                <div class="info-value">
+                    {{ patient.address|default:"Not provided" }}
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Medical History -->
+    <div class="content-card p-4 mb-4">
+
+        <h5 class="section-title mb-4">
+            <i class="bi bi-clipboard2-pulse section-icon"></i>
+            Medical History
+        </h5>
+
+        {% if medical_history %}
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="info-label">Past Medical History</div>
+                    <div class="info-value">
+                        {{ medical_history.past_medical_history|default:"Not recorded" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Current Medications</div>
+                    <div class="info-value">
+                        {{ medical_history.current_medications|default:"Not recorded" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Allergies</div>
+                    <div class="info-value">
+                        {{ medical_history.allergies|default:"Not recorded" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Family History</div>
+                    <div class="info-value">
+                        {{ medical_history.family_history|default:"Not recorded" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Personal History</div>
+                    <div class="info-value">
+                        {{ medical_history.personal_history|default:"Not recorded" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Additional Notes</div>
+                    <div class="info-value">
+                        {{ medical_history.additional_notes|default:"Not recorded" }}
+                    </div>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <small class="text-muted">
+                Last updated:
+                {{ medical_history.updated_at|date:"d M Y, h:i A" }}
+            </small>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-clipboard2-x fs-2"></i>
+                <p class="mt-2 mb-0">
+                    Medical history has not been added yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Visit History -->
+    <div class="content-card p-4 mb-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <h5 class="section-title mb-0">
+                <i class="bi bi-calendar2-week section-icon"></i>
+                Visit History
+            </h5>
+
+            <span class="badge bg-primary-subtle text-primary">
+                {{ visits.count }} Visits
+            </span>
+
+        </div>
+
+        {% if visits %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Visit Date</th>
+                            <th>Chief Complaint</th>
+                            <th>Recorded By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for visit in visits %}
+
+                            <tr>
+
+                                <td>
+                                    {{ visit.visit_date|date:"d M Y, h:i A" }}
+                                </td>
+
+                                <td>
+                                    {{ visit.chief_complaint|truncatechars:45 }}
+                                </td>
+
+                                <td>
+                                    {{ visit.recorded_by.username }}
+                                </td>
+
+                                <td>
+
+                                    <a href="{% url 'visit_detail' patient.patient_id visit.id %}"
+                                    class="btn btn-sm btn-outline-primary">
+
+                                        <i class="bi bi-eye me-1"></i>
+                                        View Details
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-calendar-x fs-2"></i>
+                <p class="mt-2 mb-0">
+                    No visit records available.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    
+    <!-- Medical Documents -->
+    <div class="content-card p-4 mb-4">
+
+        <h5 class="section-title mb-4">
+            <i class="bi bi-file-earmark-pdf section-icon"></i>
+            Medical Documents
+        </h5>
+
+        {% if documents %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Document Title</th>
+                            <th>File Name</th>
+                            <th>Uploaded Date</th>
+                            <th>Uploaded By</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for document in documents %}
+
+                            <tr>
+
+                                <td>{{ document.title }}</td>
+
+                                <td>
+                                    <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+                                    {{ document.original_filename }}
+                                </td>
+
+                                <td>
+                                    {{ document.uploaded_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+                                    {{ document.uploaded_by.username }}
+                                </td>
+
+                                <td>
+                                    <div class="d-flex gap-2">
+
+                                        <!-- View PDF -->
+                                        <a href="{% url 'view_document_pdf' patient.patient_id document.id %}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn btn-sm btn-outline-danger">
+
+                                            <i class="bi bi-eye me-1"></i>
+                                            View PDF
+
+                                        </a>
+
+                                        <!-- Delete PDF -->
+                                        <form method="POST"
+                                            action="{% url 'delete_document' patient.patient_id document.id %}"
+                                            onsubmit="return confirm('Are you sure you want to delete this medical report?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-trash me-1"></i>
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-file-earmark-x fs-2"></i>
+                <p class="mt-2 mb-0">
+                    No medical documents uploaded yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+
+    <!-- AI Summaries -->
+    <div class="content-card p-4 mb-4">
+
+        <h5 class="section-title mb-4">
+            <i class="bi bi-robot section-icon"></i>
+            AI Medical Summaries
+        </h5>
+
+        <div class="alert alert-info d-flex align-items-start gap-2 mb-4">
+            <i class="bi bi-info-circle-fill mt-1"></i>
+            <div>
+                <strong>Doctor Review Required</strong>
+                <p class="mb-0 small">
+                    AI-generated summaries are drafts and must be reviewed
+                    and verified by an authorized doctor.
+                </p>
+            </div>
+        </div>
+
+
+        {% if request.user.role == 'DOCTOR' %}
+            <form method="POST"
+                action="{% url 'generate_patient_summary' patient.patient_id %}"
+                class="mb-4">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-robot me-2"></i>
+                    Generate AI Summary
+                </button>
+
+            </form>
+        {% endif %}
+
+        {% if summaries %}
+
+            {% for summary in summaries %}
+
+                <div class="border rounded-3 p-3 mb-3">
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+                        <div class="fw-bold">
+                            {{ summary.get_summary_type_display }}
+                        </div>
+
+                        {% if summary.status == 'VERIFIED' %}
+
+                            <span class="badge bg-success">
+                                Verified
+                            </span>
+
+                        {% elif summary.status == 'DRAFT' %}
+
+                            <span class="badge bg-warning text-dark">
+                                Draft
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                Needs Revision
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <p class="mb-2">
+                        {{ summary.generated_summary|linebreaksbr }}
+                    </p>
+
+                    {% if summary.missing_information %}
+                        <div class="mt-3">
+                            <strong>Missing Information:</strong>
+                            <p class="text-muted mb-0">
+                                {{ summary.missing_information }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% if summary.unclear_information %}
+                        <div class="mt-3">
+                            <strong>Unclear Information:</strong>
+                            <p class="text-muted mb-0">
+                                {{ summary.unclear_information }}
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    {% if request.user.role == 'DOCTOR' and summary.status != 'VERIFIED' %}
+
+                        <div class="mt-3">
+
+                            <a href="{% url 'review_ai_summary' summary.id %}"
+                            class="btn btn-outline-primary btn-sm">
+
+                                <i class="bi bi-pencil-square me-2"></i>
+                                Review & Edit
+
+                            </a>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <small class="text-muted d-block mt-3">
+                        Generated on:
+                        {{ summary.created_at|date:"d M Y, h:i A" }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-state">
+                <i class="bi bi-robot fs-2"></i>
+                <p class="mt-2 mb-0">
+                    No AI summaries generated yet.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

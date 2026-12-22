@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediKiosk AI | Doctor Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+
+        body {
+            background-color: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #172b4d;
+        }
+
+        /* Navbar */
+
+        .main-navbar {
+            background-color: #15558a;
+            padding: 13px 0;
+        }
+
+        .navbar-brand {
+            font-size: 23px;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .navbar-brand i {
+            margin-right: 8px;
+        }
+
+        .nav-link {
+            color: #e5edf5 !important;
+            font-weight: 500;
+            margin-left: 20px;
+        }
+
+        .nav-link.active {
+            color: white !important;
+            font-weight: 700;
+        }
+
+        .user-info {
+            color: white;
+            text-align: right;
+            margin-right: 18px;
+        }
+
+        /* Main Dashboard */
+
+        .dashboard-container {
+            padding-top: 35px;
+            padding-bottom: 50px;
+        }
+
+        .dashboard-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #172b4d;
+        }
+
+        .dashboard-subtitle {
+            color: #718096;
+            font-size: 15px;
+        }
+
+        /* Statistic Cards */
+
+        .stat-card {
+            border: 1px solid #e5eaf1;
+            border-radius: 16px;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            height: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 18px;
+        }
+
+        .patients-icon {
+            background: #e2efff;
+            color: #1672d4;
+        }
+
+        .pending-icon {
+            background: #fff2d6;
+            color: #d99a00;
+        }
+
+        .verified-icon {
+            background: #e0f6ed;
+            color: #15966c;
+        }
+
+        .reports-icon {
+            background: #eee8ff;
+            color: #7953c8;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: #172b4d;
+            margin-bottom: 5px;
+        }
+
+        .stat-title {
+            font-weight: 600;
+            color: #24344d;
+            margin-bottom: 5px;
+        }
+
+        .stat-description {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 0;
+        }
+
+        /* Search Section */
+
+        .search-section {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .form-control,
+        .form-select {
+            padding: 11px 14px;
+            border-radius: 8px;
+            border-color: #dce3eb;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #2879c7;
+            box-shadow: 0 0 0 0.2rem rgba(40, 121, 199, 0.12);
+        }
+
+        .btn-primary {
+            background-color: #15558a;
+            border-color: #15558a;
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+        .btn-primary:hover {
+            background-color: #10446f;
+            border-color: #10446f;
+        }
+
+        /* Patient Table */
+
+        .table-section {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 25px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background-color: #eaf2fc;
+            color: #172b4d;
+            font-weight: 700;
+            padding: 16px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            border-color: #e8edf3;
+        }
+
+        .patient-id {
+            background: #e5f0ff;
+            color: #15558a;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: #24344d;
+        }
+
+        .patient-details {
+            color: #718096;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* Status Badges */
+
+        .status-badge {
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fff0bd;
+            color: #926500;
+        }
+
+        .status-verified {
+            background: #d9f5e9;
+            color: #137a54;
+        }
+
+        .allergy-badge {
+            background: #ffe0e2;
+            color: #c52c3b;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .no-allergy {
+            background: #d9f5e9;
+            color: #137a54;
+        }
+
+        .open-btn {
+            background: white;
+            color: #1769aa;
+            border: 1px solid #1769aa;
+            padding: 7px 13px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .open-btn:hover {
+            background: #1769aa;
+            color: white;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 768px) {
+
+            .dashboard-container {
+                padding-top: 22px;
+            }
+
+            .dashboard-title {
+                font-size: 24px;
+            }
+
+            .user-info {
+                display: none;
+            }
+
+            .nav-link {
+                margin-left: 0;
+            }
+
+            .table-section {
+                overflow-x: auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg main-navbar">
+
+        <div class="container-fluid px-lg-5">
+
+            <!-- Brand -->
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="bi bi-heart-pulse-fill"></i>
+                MediKiosk AI
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler bg-light"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarContent">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+
+                <!-- Left Navigation -->
+                <ul class="navbar-nav me-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link active"
+                        href="{% url 'dashboard' %}">
+                            <i class="bi bi-grid-fill"></i>
+                            Dashboard
+                        </a>
+                    </li>
+
+                </ul>
+
+                <!-- Right Navigation -->
+                <div class="d-flex align-items-center gap-3">
+
+                    <!-- Register Patient Button -->
+                    {% if request.user.role == 'NURSE' or request.user.role == 'ADMIN' %}
+                    <a href="{% url 'register_patient' %}"
+                    class="btn btn-light btn-sm fw-semibold">
+
+                        <i class="bi bi-person-plus-fill me-1"></i>
+                        Register Patient
+
+                    </a>
+                    {% endif %}
+
+                    <!-- User Information -->
+                    <div class="user-info text-end">
+                        <strong>{{ request.user.username }}</strong>
+                        <br>
+                        <small>{{ request.user.get_role_display }}</small>
+                    </div>
+
+                    <!-- Logout -->
+                    <a href="{% url 'logout' %}"
+                    class="btn btn-outline-light btn-sm">
+
+                        <i class="bi bi-box-arrow-right"></i>
+                        Logout
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Dashboard Content -->
+
+    <div class="container-fluid px-lg-5 dashboard-container">
+
+        <!-- Dashboard Heading -->
+
+        <div class="mb-4">
+
+            <h2 class="dashboard-title">
+                Doctor Dashboard
+            </h2>
+
+            <p class="dashboard-subtitle">
+                Welcome back! Here's your patient overview.
+            </p>
+
+        </div>
+
+
+        <!-- Statistics Cards -->
+
+        <div class="row g-4">
+
+            <!-- Authorized Patients -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card stat-card">
+                    <div class="card-body p-4">
+
+                        <div class="stat-icon patients-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+
+                        <h2 class="stat-number">{{ total_patients }}</h2>
+
+                        <h6 class="stat-title">
+                            Authorized Patients
+                        </h6>
+
+                        <p class="stat-description">
+                            Patients assigned to you
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Pending AI Drafts -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card stat-card">
+                    <div class="card-body p-4">
+
+                        <div class="stat-icon pending-icon">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+
+                        <h2 class="stat-number">{{ pending_drafts }}</h2>
+
+                        <h6 class="stat-title">
+                            Pending AI Drafts
+                        </h6>
+
+                        <p class="stat-description">
+                            Awaiting doctor verification
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- Verified Summaries -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card stat-card">
+                    <div class="card-body p-4">
+
+                        <div class="stat-icon verified-icon">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+
+                        <h2 class="stat-number">{{ verified_summaries }}</h2>
+
+                        <h6 class="stat-title">
+                            Verified Summaries
+                        </h6>
+
+                        <p class="stat-description">
+                            Doctor-approved summaries
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- PDF Reports -->
+
+            <div class="col-sm-6 col-xl-3">
+
+                <div class="card stat-card">
+                    <div class="card-body p-4">
+
+                        <div class="stat-icon reports-icon">
+                            <i class="bi bi-file-earmark-pdf-fill"></i>
+                        </div>
+
+                        <h2 class="stat-number">{{ total_reports }}</h2>
+
+                        <h6 class="stat-title">
+                            PDF Reports
+                        </h6>
+
+                        <p class="stat-description">
+                            Uploaded patient reports
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Patient Search -->
+
+        <div class="search-section">
+
+            <form method="GET" action="{% url 'dashboard' %}">
+
+                <div class="row g-3 align-items-center">
+
+                    <div class="col-lg-6">
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                class="form-control"
+                                name="search"
+                                value="{{ search_query }}"
+                                placeholder="Search by Patient ID, name or phone...">
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <select class="form-select" name="status">
+
+                            <option value="">All AI Summary States</option>
+
+                            <option value="DRAFT"
+                                {% if status_filter == 'DRAFT' %}selected{% endif %}>
+                                Unverified Draft
+                            </option>
+
+                            <option value="VERIFIED"
+                                {% if status_filter == 'VERIFIED' %}selected{% endif %}>
+                                Verified
+                            </option>
+
+                            <option value="REVISION"
+                                {% if status_filter == 'REVISION' %}selected{% endif %}>
+                                Needs Revision
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="bi bi-funnel"></i>
+                            Filter
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- Patient Records Table -->
+
+        <div class="table-section">
+
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Patient ID</th>
+                            <th>Patient Details</th>
+                            <th>Alerts & Chief Complaint</th>
+                            <th>AI Summary Status</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+                        {% for row in patient_rows %}
+                        <tr>
+                            <!-- Patient ID -->
+                            <td>
+                                <strong>{{ row.patient.patient_id }}</strong>
+                            </td>
+
+                            <!-- Patient Details -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ row.patient.full_name }}
+                                </div>
+                                <small class="text-muted">
+                                    {{ row.patient.gender }} |
+                                    {{ row.patient.date_of_birth|date:"d M Y" }}
+                                </small>
+                            </td>
+
+                            <!-- Alerts and Chief Complaint -->
+                            <td>
+                                {% if row.allergies %}
+                                    <span class="badge bg-danger-subtle text-danger mb-1">
+                                        Allergy: {{ row.allergies|truncatechars:35 }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-success-subtle text-success mb-1">
+                                        No allergy recorded
+                                    </span>
+                                {% endif %}
+
+                                <div class="small text-muted mt-1">
+                                    {% if row.latest_visit %}
+                                        {{ row.latest_visit.chief_complaint|truncatechars:55 }}
+                                    {% else %}
+                                        No visit recorded
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- AI Summary Status -->
+                            <td>
+                                {% if row.ai_status == 'DRAFT' %}
+                                    <span class="badge bg-warning-subtle text-warning">
+                                        Pending Review
+                                    </span>
+
+                                {% elif row.ai_status == 'VERIFIED' %}
+                                    <span class="badge bg-success-subtle text-success">
+                                        Verified
+                                    </span>
+
+                                {% elif row.ai_status == 'REVISION' %}
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        Needs Revision
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">
+                                        Not Generated
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Actions -->
+                            <td>
+                                <a href="{% url 'patient_detail' row.patient.patient_id %}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    View
+                            </td>
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                <i class="bi bi-person-x fs-3 d-block mb-2"></i>
+                                No patients registered yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Bootstrap JavaScript -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+</body>
+
+</html>

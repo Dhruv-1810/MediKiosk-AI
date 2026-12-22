@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Record Patient Visit | MediKiosk AI</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-navbar {
+            background: #173b57;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 700;
+        }
+
+        .form-card {
+            background: white;
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .page-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e8f1ff;
+            color: #2563eb;
+            border-radius: 12px;
+            font-size: 23px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Navbar -->
+<nav class="navbar main-navbar px-3 px-lg-5 py-3">
+    <a class="navbar-brand" href="{% url 'dashboard' %}">
+        <i class="bi bi-heart-pulse-fill me-2"></i>
+        MediKiosk AI
+    </a>
+
+    <a href="{% url 'patient_detail' patient.patient_id %}"
+       class="btn btn-light btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Patient
+    </a>
+</nav>
+
+<div class="container py-5">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <div class="page-icon">
+                <i class="bi bi-clipboard2-pulse"></i>
+            </div>
+
+            <div>
+                <h3 class="fw-bold mb-1">Record Patient Visit</h3>
+                <p class="text-muted mb-0">
+                    Add a new visit and record clinical information.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Information -->
+    <div class="card form-card mb-4">
+        <div class="card-body p-4">
+
+            <h6 class="fw-bold mb-3">Patient Information</h6>
+
+            <div class="row">
+                <div class="col-md-6 mb-2">
+                    <small class="text-muted">Patient Name</small>
+                    <div class="fw-semibold">
+                        {{ patient.full_name }}
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <small class="text-muted">Patient ID</small>
+                    <div class="fw-semibold">
+                        {{ patient.patient_id }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Visit Form -->
+    <div class="card form-card">
+        <div class="card-body p-4 p-md-5">
+
+            <h5 class="fw-bold mb-4">Visit Details</h5>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Chief Complaint -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        Chief Complaint *
+                    </label>
+
+                    {{ form.chief_complaint }}
+
+                    {% for error in form.chief_complaint.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                    <small class="text-muted">
+                        Main reason for the patient's visit.
+                    </small>
+                </div>
+
+                <!-- Symptoms -->
+                <div class="mb-4">
+                    <label class="form-label">Symptoms</label>
+
+                    {{ form.symptoms }}
+
+                    {% for error in form.symptoms.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Clinical Notes -->
+                <div class="mb-4">
+                    <label class="form-label">Clinical Notes</label>
+
+                    {{ form.clinical_notes }}
+
+                    {% for error in form.clinical_notes.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Buttons -->
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+
+                    <a href="{% url 'patient_detail' patient.patient_id %}"
+                       class="btn btn-outline-secondary px-4">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Visit
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>
