@@ -169,8 +169,3 @@ MediKiosk AI is an educational and prototype project developed for learning and 
 - Proper privacy, security, consent, and regulatory requirements must be addressed before any real-world healthcare deployment.
 
 
----
-
-<p align="center">
-  Made with ❤️ using Django and Python
-</p>
