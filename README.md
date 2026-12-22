@@ -1,4 +1,4 @@
-MediKiosk AI
+# MediKiosk AI
 
 AI-Powered Patient Medical History Management System
 
