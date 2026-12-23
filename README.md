@@ -160,14 +160,6 @@ Then sign in at `http://127.0.0.1:8000/accounts/login/`.
 
 ---
 
-## 🖼 Screenshots and Demo
-
-> _Screenshots to be added: Dashboard, Patient Profile, AI Review, ID Card._
->
-> _Demo video to be added._
-
----
-
 ## 🌍 Potential Impact
 
 These are intended benefits of a prototype and have not been measured.
@@ -191,22 +183,8 @@ These are intended benefits of a prototype and have not been measured.
 
 _Planned, not yet implemented:_
 
-- [ ] Patient-facing guided intake (touch first, then voice)
-- [ ] Indian-language support
 - [ ] OCR and AI summaries for uploaded reports
-- [ ] Red-flag symptom alerts
 - [ ] Medical timeline view
-- [ ] Revision workflow for verified summaries
-- [ ] Consent capture and audit logs
-- [ ] ABHA / FHIR integration
-- [ ] Automated tests and production hardening
+- [ ] ABHA integration
 
 ---
-
-## 👤 Contributors
-
-- [Dhruv-1810](https://github.com/Dhruv-1810)
-
-## ⚠️ Disclaimer
-
-An educational prototype, not a certified medical device. Use fictional data only. AI output can be wrong or incomplete and must be verified by a qualified doctor. The development settings are not suitable for production.
