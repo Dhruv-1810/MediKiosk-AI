@@ -6,7 +6,7 @@ from .models import Patient
 from medical_records.models import MedicalHistory
 
 
-@role_required('NURSE', 'ADMIN')
+@role_required('NURSE', 'DOCTOR', 'ADMIN')
 def register_patient_view(request):
 
     if request.method == 'POST':
