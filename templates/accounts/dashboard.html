@@ -348,7 +348,7 @@
                 <div class="d-flex align-items-center gap-3">
 
                     <!-- Register Patient Button -->
-                    {% if request.user.role == 'NURSE' or request.user.role == 'ADMIN' %}
+                    {% if request.user.role == 'NURSE' or request.user.role == 'DOCTOR' or request.user.role == 'ADMIN' %}
                     <a href="{% url 'register_patient' %}"
                     class="btn btn-light btn-sm fw-semibold">
 
