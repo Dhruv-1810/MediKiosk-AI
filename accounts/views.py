@@ -7,6 +7,33 @@ from documents.models import MedicalDocument
 from ai_assistant.models import AISummary
 from medical_records.models import MedicalHistory
 from django.db.models import Q
+from .forms import StaffRegistrationForm
+
+# Register Doctor, Nurse
+def register_view(request):
+
+    if request.method == 'POST':
+
+        form = StaffRegistrationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+
+            messages.success(
+                request,
+                'Registration successful! You can now log in.'
+            )
+
+            return redirect('login')
+
+    else:
+        form = StaffRegistrationForm()
+
+    return render(
+        request,
+        'accounts/register.html',
+        {'form': form}
+    )
 
 def login_view(request):
 
