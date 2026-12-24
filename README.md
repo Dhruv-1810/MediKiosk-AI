@@ -188,3 +188,4 @@ _Planned, not yet implemented:_
 - [ ] ABHA integration
 
 ---
+## MediKiosk AI Live Link: https://medikiosk-ai-1.onrender.com
